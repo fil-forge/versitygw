@@ -64,12 +64,13 @@ func (c *Ctx) Path(override ...string) string {
 }
 
 // routePath returns path with the bytes fiber's normalization changes
-// replaced: every '%' and the dots of a "." or ".." segment are '_'. Fiber
+// replaced: every '%', the dots of a "." or ".." segment and the second
+// slash of a "//" are '_'. Fiber
 // matches a route on the routed path but takes the route parameters from
 // Path at the offsets of the match, so the two have the same length and
 // the parameters hold the bytes of path.
 func routePath(path string) string {
-	if !strings.Contains(path, "%") && !strings.Contains(path, "/.") {
+	if !strings.Contains(path, "%") && !strings.Contains(path, "/.") && !strings.Contains(path, "//") {
 		return path
 	}
 
@@ -81,6 +82,11 @@ func routePath(path string) string {
 				b[j] = '_'
 			}
 			j++
+		}
+		if j == i && i > 0 && i < len(b) {
+			// fasthttp removes duplicate slashes, so "/bucket//" would
+			// route as the bucket "/bucket/" instead of the key "/"
+			b[i] = '_'
 		}
 		if seg := path[i:j]; seg == "." || seg == ".." {
 			for k := i; k < j; k++ {

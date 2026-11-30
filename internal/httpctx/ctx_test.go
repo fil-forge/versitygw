@@ -43,6 +43,9 @@ func TestCtxPathOverride(t *testing.T) {
 		{"stray percent", "/bucket/100%", "object", "bucket"},
 		{"dot bucket", "/./key", "object", "."},
 		{"utf-8 key", "/bucket/ключ/../ü", "object", "bucket"},
+		{"slash key", "/bucket//", "object", "bucket"},
+		{"double slash inside key", "/bucket/a//b", "object", "bucket"},
+		{"double slash before a dot key", "/bucket//./", "object", "bucket"},
 	}
 
 	for _, tt := range tests {
