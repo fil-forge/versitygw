@@ -62,10 +62,6 @@ func (sa *S3ApiRouter) Init() {
 		sa.app.Use("*", middlewares.HostStyleParser(sa.virtualDomain))
 	}
 
-	// reject a path climbing above the root once a virtual-hosted request
-	// has its bucket in the path
-	sa.app.Use("*", controllers.WrapMiddleware(middlewares.RejectPathAboveRoot, sa.logger, sa.mm))
-
 	if sa.WithAdmSrv {
 		adminController := controllers.NewAdminController(sa.iam, sa.be, sa.aLogger, ctrl)
 

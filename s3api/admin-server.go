@@ -88,7 +88,6 @@ func NewAdminServer(be backend.Backend, region string, iam auth.IAMService, l s3
 	app.Use("*", middlewares.RateLimiter(server.maxRequests, nil, l))
 
 	app.Use("*", controllers.WrapMiddleware(middlewares.DecodeURL, l, nil))
-	app.Use("*", controllers.WrapMiddleware(middlewares.RejectPathAboveRoot, l, nil))
 
 	// initialize the debug logger in debug mode
 	if debuglogger.IsDebugEnabled() {
