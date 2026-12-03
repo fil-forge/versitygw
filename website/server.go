@@ -21,6 +21,7 @@ import (
 
 	"github.com/fil-forge/versitygw/backend"
 	"github.com/fil-forge/versitygw/debuglogger"
+	"github.com/fil-forge/versitygw/internal/httpctx"
 	"github.com/fil-forge/versitygw/s3api/middlewares"
 	"github.com/fil-forge/versitygw/s3api/utils"
 	"github.com/gofiber/fiber/v3"
@@ -62,7 +63,7 @@ func WithSocketPerm(perm os.FileMode) Option {
 //   - Host "blog.<domain>" resolves to bucket "blog"
 //   - Host "<domain>" (apex, no subdomain) resolves to bucket "<domain>"
 func NewServer(be backend.Backend, domain string, opts ...Option) *Server {
-	app := fiber.New(fiber.Config{
+	app := fiber.NewWithCustomCtx(httpctx.NewCtx, fiber.Config{
 		AppName:      "versitygw-website",
 		ServerHeader: "VERSITYGW",
 	})

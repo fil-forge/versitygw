@@ -26,6 +26,7 @@ import (
 	"github.com/fil-forge/versitygw/auth"
 	"github.com/fil-forge/versitygw/backend"
 	"github.com/fil-forge/versitygw/debuglogger"
+	"github.com/fil-forge/versitygw/internal/httpctx"
 	"github.com/fil-forge/versitygw/metrics"
 	"github.com/fil-forge/versitygw/s3api/controllers"
 	"github.com/fil-forge/versitygw/s3api/middlewares"
@@ -110,7 +111,7 @@ func New(
 		opt(server)
 	}
 
-	app := fiber.New(fiber.Config{
+	app := fiber.NewWithCustomCtx(httpctx.NewCtx, fiber.Config{
 		AppName:           "versitygw",
 		ServerHeader:      server.serverHeader,
 		StreamRequestBody: true,

@@ -22,6 +22,7 @@ import (
 	"github.com/fil-forge/versitygw/auth"
 	"github.com/fil-forge/versitygw/backend"
 	"github.com/fil-forge/versitygw/debuglogger"
+	"github.com/fil-forge/versitygw/internal/httpctx"
 	"github.com/fil-forge/versitygw/s3api/controllers"
 	"github.com/fil-forge/versitygw/s3api/middlewares"
 	"github.com/fil-forge/versitygw/s3api/utils"
@@ -59,7 +60,7 @@ func NewAdminServer(be backend.Backend, region string, iam auth.IAMService, l s3
 		opt(server)
 	}
 
-	app := fiber.New(fiber.Config{
+	app := fiber.NewWithCustomCtx(httpctx.NewCtx, fiber.Config{
 		AppName:      "versitygw",
 		ServerHeader: "VERSITYGW",
 		ErrorHandler: globalErrorHandler,

@@ -28,6 +28,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/fil-forge/versitygw/auth"
 	"github.com/fil-forge/versitygw/backend"
+	"github.com/fil-forge/versitygw/internal/httpctx"
 	"github.com/fil-forge/versitygw/s3err"
 	"github.com/fil-forge/versitygw/s3response"
 	"github.com/gofiber/fiber/v3"
@@ -633,22 +634,19 @@ func TestWebsiteHandlerNoBucketInRequestSetsLocation(t *testing.T) {
 	}
 }
 
-func TestWebsiteHandlerHeadValidatesObjectName(t *testing.T) {
+// Fiber resolves the dot segments of a request path before routing it, so
+// a website request can't name a key outside the bucket: "/../../x" reads
+// the object "x".
+func TestWebsiteHandlerHeadResolvesDotSegments(t *testing.T) {
 	be := newWebsiteTestBackend(t, s3response.WebsiteConfiguration{
 		IndexDocument: &s3response.IndexDocument{Suffix: "index.html"},
-	}, nil, true)
+	}, map[string]string{"private.html": "private"}, true)
 
 	resp := websiteRequestWithHeaders(t, be, http.MethodHead, "/../../private.html", nil)
 	defer resp.Body.Close()
 
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Fatalf("status = %d, want %d", resp.StatusCode, http.StatusBadRequest)
-	}
-	if got := resp.Header.Get("x-amz-error-code"); got != "400" {
-		t.Fatalf("x-amz-error-code = %q", got)
-	}
-	if len(be.calls) != 0 {
-		t.Fatalf("invalid object should not call backend, got calls: %v", be.calls)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d, want %d", resp.StatusCode, http.StatusOK)
 	}
 }
 
@@ -1016,7 +1014,7 @@ func websiteRequestWithHostAndHeaders(t *testing.T, be backend.Backend, method, 
 func websiteRequestWithDomainHostAndHeaders(t *testing.T, be backend.Backend, domain, method, host, path string, headers map[string]string) *http.Response {
 	t.Helper()
 
-	app := fiber.New(fiber.Config{ServerHeader: "VERSITYGW"})
+	app := fiber.NewWithCustomCtx(httpctx.NewCtx, fiber.Config{ServerHeader: "VERSITYGW"})
 	registerWebsiteRoutes(app, be, domain)
 
 	req := httptest.NewRequest(method, path, nil)
