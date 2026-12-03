@@ -84,8 +84,9 @@ func routePath(path string) string {
 			j++
 		}
 		if j == i && i > 0 && i < len(b) {
-			// fasthttp removes duplicate slashes, so "/bucket//" would
-			// route as the bucket "/bucket/" instead of the key "/"
+			// with StrictRouting off, fiber trims the trailing slashes of
+			// the path it routes, so "/bucket//" would route as the bucket
+			// "bucket" instead of the key "/"
 			b[i] = '_'
 		}
 		if seg := path[i:j]; seg == "." || seg == ".." {
